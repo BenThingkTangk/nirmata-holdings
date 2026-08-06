@@ -1,14 +1,30 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { NirmataLockup } from "./marks";
+import { openPalette } from "./CommandPalette";
 
+/**
+ * Five links, in narrative order. Feature volume lives in the command palette
+ * (Cmd/Ctrl + K) and in the mobile drawer's secondary group, so the primary bar
+ * never competes with the story.
+ */
 const links = [
   { href: "#manifesto", label: "Why Nirmata" },
-  { href: "#portfolio", label: "Portfolio" },
-  { href: "#substrate", label: "NirmataOS" },
-  { href: "#worker-sim", label: "Simulation" },
-  { href: "#chamber", label: "Ethics" },
+  { href: "#ecosystem", label: "Ecosystem" },
+  { href: "#impact", label: "Impact" },
+  { href: "#proof", label: "Proof" },
   { href: "#founders", label: "Founders" },
+];
+
+const secondary = [
+  { href: "#film", label: "The Nirmata Core film" },
+  { href: "#architecture", label: "The architecture" },
+  { href: "#governed", label: "The human gate" },
+  { href: "#portfolio", label: "Portfolio worlds" },
+  { href: "#guide", label: "Guided path" },
+  { href: "#substrate", label: "NirmataOS substrate" },
+  { href: "#chamber", label: "Ethics" },
+  { href: "#contact", label: "Request a briefing" },
 ];
 
 export function Nav() {
@@ -57,7 +73,7 @@ export function Nav() {
           <NirmataLockup markSize={30} />
         </a>
 
-        <nav className="hidden items-center gap-7 lg:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-5 xl:gap-7 lg:flex" aria-label="Primary">
           {links.map((l) => (
             <a
               key={l.href}
@@ -70,6 +86,18 @@ export function Nav() {
         </nav>
 
         <div className="flex items-center gap-3">
+          <button
+            type="button"
+            className="nav-jump"
+            onClick={() => openPalette()}
+            data-testid="nav-jump"
+            aria-haspopup="dialog"
+          >
+            <span className="nav-jump-k" aria-hidden>
+              &#8984;K
+            </span>
+            <span className="nav-jump-l">Jump</span>
+          </button>
           <div className="hidden lg:block">
             <a href="#contact" className="btn btn--ghost" data-testid="nav-cta">
               <span className="dot dot--pulse text-primary" /> Request a briefing
@@ -141,6 +169,18 @@ export function Nav() {
               </span>
             </a>
           ))}
+          <div className="nav-secondary" data-testid="nav-secondary">
+            {secondary.map((l) => (
+              <a
+                key={l.href}
+                href={l.href}
+                onClick={() => setOpen(false)}
+                tabIndex={open ? 0 : -1}
+              >
+                {l.label}
+              </a>
+            ))}
+          </div>
           <a
             href="#contact"
             onClick={() => setOpen(false)}

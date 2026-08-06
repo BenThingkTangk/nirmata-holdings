@@ -24,7 +24,7 @@ const PROOF = [
 
 // Voice-matched routes into the experience — one primary conversion preserved.
 const ROUTES = [
-  { label: "Explore the system", note: "The Nirmata core, end to end", href: "#scroll-film" },
+  { label: "Explore the system", note: "The Nirmata core, end to end", href: "#film" },
   { label: "Run the simulation", note: "See a human-governed Worker run", href: "#worker-sim" },
   { label: "Talk to a founder", note: "Architect, philosopher & revenue force", href: "mailto:hello@nirmataholdings.com?subject=Talk%20to%20a%20founder" },
 ];

@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start -p 3000",
     "lint": "next lint",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "build:static": "STATIC_EXPORT=1 next build && node scripts/relativize-export.mjs out"
   },
   "dependencies": {
     "framer-motion": "^11.11.9",

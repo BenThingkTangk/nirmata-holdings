@@ -47,12 +47,84 @@ function Scene({ scene, hex }: { scene: WorldScene; hex: string }) {
   const common = {
     viewBox: "0 0 320 150",
     width: "100%",
-    height: "auto",
     role: "img" as const,
     "aria-hidden": true,
-    style: { display: "block", color: hex },
+    /* height lives in CSS: `height="auto"` is not a valid SVG length. */
+    style: { display: "block", height: "auto", color: hex },
   };
   switch (scene) {
+    case "earth":
+      return (
+        <svg {...common}>
+          <g className="wm-drift">
+            <circle cx={160} cy={78} r={54} fill="rgba(116,192,252,0.05)" stroke={hex} strokeWidth={0.5} opacity={0.55} />
+            {[-34, 0, 34].map((lat) => (
+              <ellipse
+                key={lat}
+                cx={160}
+                cy={78 - lat * 0.5}
+                rx={Math.cos((lat * Math.PI) / 180) * 54}
+                ry={3}
+                fill="none"
+                stroke={hex}
+                strokeWidth={0.4}
+                opacity={0.25}
+              />
+            ))}
+            {[-50, 0, 50].map((lon) => (
+              <ellipse key={lon} cx={160} cy={78} rx={Math.max(3, Math.abs(Math.sin((lon * Math.PI) / 180)) * 54)} ry={54} fill="none" stroke={hex} strokeWidth={0.4} opacity={0.18} />
+            ))}
+          </g>
+          {[[118, 52, 202, 44], [130, 108, 214, 92], [104, 82, 190, 116]].map((a, i) => (
+            <path
+              key={i}
+              d={`M${a[0]} ${a[1]} Q160 ${Math.min(a[1], a[3]) - 26} ${a[2]} ${a[3]}`}
+              fill="none"
+              stroke={hex}
+              strokeWidth={0.9}
+              opacity={0.5}
+              className="wm-arc"
+            />
+          ))}
+          <rect x={196} y={40} width={5} height={5} fill={hex} />
+          <circle cx={118} cy={52} r={2.6} fill={hex} className="wm-pulse" />
+        </svg>
+      );
+    case "hydro":
+      return (
+        <svg {...common}>
+          <g stroke={hex} fill="none">
+            {[0, 1, 2, 3].map((i) => (
+              <path key={i} d={wave(i * 16 - 24)} strokeWidth={i === 1 ? 1.3 : 0.7} opacity={0.5 - i * 0.09} className="wm-wave" style={{ animationDelay: `${i * 0.5}s` }} />
+            ))}
+          </g>
+          <g className="wm-drift">
+            {[[70, 40], [160, 30], [250, 46]].map(([x, y], i) => (
+              <circle key={i} cx={x} cy={y} r={2 + i} fill={hex} opacity={0.5} />
+            ))}
+          </g>
+          <circle cx={160} cy={75} r={26} fill="none" stroke={hex} strokeWidth={0.5} opacity={0.35} className="wm-pulse" />
+        </svg>
+      );
+    case "spatial":
+      return (
+        <svg {...common}>
+          <g stroke={hex} fill="none" opacity={0.28}>
+            {[0, 1, 2, 3, 4].map((i) => (
+              <line key={i} x1={0} y1={100 + i * 12} x2={320} y2={100 + i * 12} strokeWidth={0.4} />
+            ))}
+            {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+              <line key={`v${i}`} x1={i * 53} y1={100} x2={40 + i * 40} y2={150} strokeWidth={0.4} />
+            ))}
+          </g>
+          <g className="wm-drift">
+            {[[64, 46, 62, 30], [128, 32, 70, 34], [200, 44, 66, 32], [252, 62, 52, 26]].map((r, i) => (
+              <rect key={i} x={r[0]} y={r[1]} width={r[2]} height={r[3]} rx={3} fill="rgba(192,132,252,0.07)" stroke={hex} strokeWidth={0.6} opacity={0.7} />
+            ))}
+          </g>
+          <circle cx={160} cy={82} r={7} fill={hex} className="wm-pulse" opacity={0.8} />
+        </svg>
+      );
     case "lattice":
       return (
         <svg {...common}>
@@ -168,6 +240,71 @@ function Scene({ scene, hex }: { scene: WorldScene; hex: string }) {
           <line x1={0} y1={60} x2={320} y2={60} stroke={hex} strokeWidth={0.6} opacity={0.3} />
         </svg>
       );
+    case "studio":
+      return (
+        <svg {...common}>
+          {/* desk plane — depth without decoration */}
+          <path d="M0 118 L320 118 L320 150 L0 150 Z" fill={hex} opacity={0.05} />
+          <line x1={0} y1={118} x2={320} y2={118} stroke={hex} strokeWidth={0.7} opacity={0.35} />
+          <g className="wm-drift">
+            {[24, 48, 72, 96].map((y, i) => (
+              <path
+                key={y}
+                d={studioWave(y, i + 2)}
+                fill="none"
+                stroke={hex}
+                strokeWidth={i === 0 ? 1.6 : 1}
+                opacity={0.75 - i * 0.14}
+              />
+            ))}
+          </g>
+          {/* meter bridge */}
+          <g>
+            {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+              <rect
+                key={i}
+                x={200 + i * 13}
+                y={128 - (i % 4) * 5 - 4}
+                width={6}
+                height={(i % 4) * 5 + 6}
+                fill={hex}
+                opacity={0.25 + (i % 4) * 0.16}
+              />
+            ))}
+          </g>
+          <line x1={148} y1={10} x2={148} y2={116} stroke={hex} strokeWidth={1} opacity={0.8} className="wm-pulse" />
+        </svg>
+      );
+    case "ledger":
+      return (
+        <svg {...common}>
+          {/* evidence ledger — graded rows */}
+          <g>
+            {[0, 1, 2, 3, 4].map((i) => (
+              <g key={i}>
+                <rect x={16} y={22 + i * 22} width={96 - i * 12} height={7} fill={hex} opacity={0.7 - i * 0.11} />
+                <rect x={16} y={22 + i * 22} width={112} height={7} fill="none" stroke={hex} strokeWidth={0.4} opacity={0.25} />
+              </g>
+            ))}
+          </g>
+          <line x1={160} y1={12} x2={160} y2={138} stroke={hex} strokeWidth={0.6} opacity={0.4} strokeDasharray="3 5" />
+          {/* hypotheses — held at arm's length, prior vs posterior */}
+          <g>
+            {[0, 1, 2].map((i) => (
+              <g key={i}>
+                <rect x={190} y={34 + i * 30} width={40 + i * 6} height={5} fill={hex} opacity={0.25} />
+                <rect x={190} y={41 + i * 30} width={76 - i * 18} height={5} fill={hex} opacity={0.85} className="wm-pulse" style={{ animationDelay: `${i * 0.5}s` }} />
+              </g>
+            ))}
+          </g>
+          <text x={190} y={22} fontSize={7.5} fill={hex} opacity={0.7} fontFamily="var(--font-mono)">
+            PRIOR &#8594; POSTERIOR
+          </text>
+          <text x={16} y={16} fontSize={7.5} fill={hex} opacity={0.7} fontFamily="var(--font-mono)">
+            EVIDENCE LEDGER
+          </text>
+        </svg>
+      );
     case "story":
       return (
         <svg {...common}>
@@ -221,6 +358,15 @@ function soilRoots() {
     out.push({ x1: x, y1: 60, x2: x + 14, y2: 110 });
   }
   return out;
+}
+function studioWave(y: number, seed: number) {
+  let d = `M8 ${y}`;
+  for (let x = 8; x <= 312; x += 6) {
+    const a =
+      Math.sin((x + seed * 21) / 13) * 0.6 + Math.sin((x + seed * 7) / 37) * 0.4;
+    d += ` L${x} ${(y + a * 7).toFixed(1)}`;
+  }
+  return d;
 }
 function storyMotes() {
   const out: { x: number; y: number; r: number; o: number }[] = [];

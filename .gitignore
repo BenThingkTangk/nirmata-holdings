@@ -12,3 +12,7 @@ tsconfig.tsbuildinfo
 test-results
 playwright-report
 .playwright
+
+# QA screenshot artifacts written by the Playwright suites
+qa-v2
+qa-v3

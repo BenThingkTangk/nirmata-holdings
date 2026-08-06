@@ -2,11 +2,23 @@
 import { useEffect, useRef } from "react";
 import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
 import { OrbitalCanvas } from "./OrbitalCanvas";
+import { VENTURES, tierOf } from "@/lib/portfolio";
+import { MISSIONS } from "@/lib/missions";
+import { scrollToId } from "@/lib/routing";
 
+/**
+ * Counts are derived from the data, never typed by hand — adding an entry can
+ * never leave a stale number above the fold. Each label says exactly what it
+ * counts, because "ventures" alone would blur companies, platforms,
+ * applications and connected ecosystem innovations into one misleading figure.
+ */
 const STATS = [
-  { n: "9", l: "Ventures" },
-  { n: "4", l: "Live today" },
-  { n: "6", l: "Human domains" },
+  { n: String(VENTURES.length), l: "Ecosystem entries" },
+  {
+    n: String(VENTURES.filter((v) => tierOf(v) === "live-public").length),
+    l: "Live public experiences",
+  },
+  { n: String(MISSIONS.length), l: "Mission areas" },
   { n: "1", l: "Ethical covenant" },
 ];
 
@@ -57,8 +69,8 @@ export function Hero() {
         <div className="orbit-ring orbit-ring--iris" style={{ width: "min(88vh,860px)", height: "min(88vh,860px)" }} />
       </motion.div>
 
-      <div className="container container-wide relative z-10 grid items-center gap-12 py-16 lg:grid-cols-[1.1fr_0.9fr]">
-        <motion.div style={{ y: copyY, opacity: fade }}>
+      <div className="hero-shell container container-wide relative z-10 grid items-center lg:grid-cols-[1.1fr_0.9fr]">
+        <motion.div className="hero-copy" style={{ y: copyY, opacity: fade }}>
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -73,55 +85,72 @@ export function Hero() {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-7 font-display text-ink-text"
-            style={{
-              fontSize: "clamp(2.4rem, 1rem + 5.4vw, 5.2rem)",
-              lineHeight: 0.98,
-              letterSpacing: "-0.04em",
-            }}
+            className="hero-h1 font-display text-ink-text"
           >
             A holding company for ideas{" "}
             <span className="grad-tealiris">too important</span> to stay theoretical.
           </motion.h1>
 
           <motion.p
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.85, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+            className="hero-identity"
+            data-testid="hero-identity"
+          >
+            Nirmata Holdings is the maker&rsquo;s holding company &mdash; a growing ecosystem that
+            builds, incubates and connects category-defining companies on one shared, ethical
+            technology substrate.
+          </motion.p>
+
+          <motion.p
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="lead mt-7"
+            className="lead hero-lead"
           >
             Nirmata &mdash; Sanskrit for <em className="not-italic text-ink-text">maker</em> &mdash;
-            is a growing portfolio of category-defining ventures across revenue, security, health,
-            agriculture and learning. One shared substrate. One covenant. Built for the betterment
-            of humankind, and judged by what ships.
+            builds, holds and incubates companies across revenue, security, health, agriculture,
+            water, learning and creative work. Every one of them stands on the same substrate and
+            signs the same covenant &mdash; built for the betterment of humankind, and judged by
+            what ships.
           </motion.p>
 
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.34 }}
-            className="mt-9 flex flex-wrap items-center gap-3"
+            className="hero-ctas flex flex-wrap items-center gap-3"
           >
-            <a href="#portfolio" className="btn btn--primary" data-testid="hero-cta-portfolio">
-              Explore the portfolio
+            <a href="#ecosystem" className="btn btn--primary" data-testid="hero-cta-portfolio">
+              See how the ecosystem fits together
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
                 <path d="M3 8h10m-4-4 4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </a>
-            <a href="#manifesto" className="btn btn--ghost">
-              Why we exist
+            <a href="#impact" className="btn btn--ghost" data-testid="hero-cta-atlas">
+              Open the Impact Constellation
             </a>
+            <button
+              type="button"
+              className="hero-quiet"
+              onClick={() => scrollToId("proof", "start")}
+              data-testid="hero-cta-proof"
+            >
+              Or check what you can verify &rarr;
+            </button>
           </motion.div>
 
           <motion.dl
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 0.5 }}
-            className="mt-12 grid max-w-xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.02] sm:grid-cols-4"
+            className="hero-stats grid max-w-xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.02] sm:grid-cols-4"
+            data-testid="hero-stats"
           >
             {STATS.map((s) => (
               <div key={s.l} className="bg-bg/40 px-4 py-5 text-center">
-                <dd className="font-display text-3xl text-ink-text">{s.n}</dd>
+                <dd className="hero-stat-n font-display text-ink-text">{s.n}</dd>
                 <dt className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-faint">
                   {s.l}
                 </dt>
@@ -136,7 +165,7 @@ export function Hero() {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.1, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
           style={{ y: artY }}
-          className="relative mx-auto hidden aspect-square w-full max-w-md items-center justify-center lg:flex"
+          className="hero-art relative mx-auto hidden aspect-square w-full max-w-md items-center justify-center lg:flex"
         >
           <div ref={artRef} className="relative transition-transform duration-300 ease-out">
             {/* eslint-disable-next-line @next/next/no-img-element */}

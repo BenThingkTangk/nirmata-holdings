@@ -66,6 +66,7 @@ test("core scroll film renders SSR narrative + thesis", async ({ page }) => {
   await enter(page);
   const film = page.getByTestId("scroll-film");
   await expect(film).toHaveCount(1);
+  // Every beat is in the DOM regardless of scroll position or motion mode.
   await expect(page.getByTestId("film-stage-thesis")).toContainText(
     /intelligence is only meaningful/i
   );
@@ -147,41 +148,53 @@ test("founders use a two-plus-one layout at 768 (no cramped 3-col row)", async (
   expect(jm!.width, "Josh not spanning both columns").toBeLessThan((b!.width + j!.width) * 0.75);
 });
 
-function overlaps(
-  a: { x: number; y: number; width: number; height: number },
-  b: { x: number; y: number; width: number; height: number }
-) {
-  return (
-    a.x < b.x + b.width &&
-    a.x + a.width > b.x &&
-    a.y < b.y + b.height &&
-    a.y + a.height > b.y
-  );
-}
-
-test("sound control does not obstruct mobile content; desktop non-overlapping", async ({ page }) => {
+test("no floating utility layer exists anywhere (removed, not hidden)", async ({ page }) => {
   await enter(page);
-  const toggle = page.getByTestId("sound-toggle");
-  const vw = page.viewportSize()?.width ?? 1440;
 
-  // Bring the Worker Simulation primary controls into view.
+  // These utilities were deleted in Phase 4: the ambient-sound pill, the
+  // experience Calm/Live/Surge control, the floating "jump to anything" pill and
+  // the right-hand chapter/overture rail. Absence is asserted by count, so a
+  // merely `display: none` revival would still fail.
+  for (const id of ["sound-toggle", "experience-control", "cmdk-open", "chapter-rail"]) {
+    await expect(page.getByTestId(id), `${id} must not exist`).toHaveCount(0);
+  }
+  for (const sel of [".sound-toggle", ".xp", ".cmdk-hint", ".chapter-rail", ".chapter-dot"]) {
+    expect(await page.locator(sel).count(), `${sel} must not exist`).toBe(0);
+  }
+
+  // Nothing position:fixed may cover body copy, other than the header, the boot
+  // overlay and the 2px scroll progress bar.
   const sim = page.getByTestId("worker-sim");
   await sim.scrollIntoViewIfNeeded();
   const control = page.getByTestId("objective-support");
   await expect(control).toBeVisible();
+  const cb = (await control.boundingBox())!;
 
-  if (vw <= 640) {
-    // Mobile: no persistent fixed control may sit over the page.
-    await expect(toggle).toBeHidden();
-  } else {
-    // Desktop may retain the fixed control, but it must not cover controls.
-    await expect(toggle).toBeVisible();
-    const tb = await toggle.boundingBox();
-    const cb = await control.boundingBox();
-    expect(tb, "sound toggle box").not.toBeNull();
-    expect(cb, "control box").not.toBeNull();
-    expect(overlaps(tb!, cb!), "sound toggle overlaps sim control").toBe(false);
-  }
+  const covering = await page.evaluate(
+    ({ box }) => {
+      const allowed = ["site-nav", "boot-overlay"];
+      const out: string[] = [];
+      document.querySelectorAll<HTMLElement>("body *").forEach((el) => {
+        const st = getComputedStyle(el);
+        if (st.position !== "fixed" || st.display === "none" || st.visibility === "hidden") return;
+        if (st.pointerEvents === "none") return;
+        const testid = el.getAttribute("data-testid") ?? "";
+        if (allowed.includes(testid) || el.closest("[data-testid='site-nav']")) return;
+        if (el.classList.contains("scroll-progress") || el.classList.contains("skip-link")) return;
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) return;
+        const hit =
+          r.x < box.x + box.width &&
+          r.x + r.width > box.x &&
+          r.y < box.y + box.height &&
+          r.y + r.height > box.y;
+        if (hit) out.push(testid || el.className.toString().slice(0, 60));
+      });
+      return out;
+    },
+    { box: { x: cb.x, y: cb.y, width: cb.width, height: cb.height } }
+  );
+  expect(covering, "fixed elements covering body content").toEqual([]);
 });
 
 test("no horizontal overflow", async ({ page }) => {

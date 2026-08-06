@@ -23,8 +23,11 @@ export function Constellation({
   filter?: string;
 }) {
   const nodes = useMemo<Node[]>(() => {
-    const inner = ventures.slice(0, 4);
-    const outer = ventures.slice(4);
+    /* Split the ring so a growing portfolio stays legible: roughly half the
+       ventures on the inner orbit, the rest on the outer one. */
+    const split = Math.ceil(ventures.length / 2);
+    const inner = ventures.slice(0, split);
+    const outer = ventures.slice(split);
     const place = (list: Venture[], radius: number, ring: number, offset: number) =>
       list.map((v, i) => {
         const a = offset + (i / list.length) * Math.PI * 2;

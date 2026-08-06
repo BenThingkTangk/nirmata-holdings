@@ -2,6 +2,9 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./tests",
+  // tests/export.spec.ts is intentionally excluded here: it must be served from a
+  // nested path prefix by playwright.export.config.ts, not by `next start`.
+  testMatch: /(qa|impact|release-v2|release-v3|hero-fit)\.spec\.ts/,
   fullyParallel: false,
   retries: 0,
   reporter: [["list"]],

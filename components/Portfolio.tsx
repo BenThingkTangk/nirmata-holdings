@@ -1,17 +1,21 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   DOMAINS,
   STATUS_LABEL,
+  TIER_LABEL,
   VENTURES,
+  tierOf,
   type Accent,
   type DomainId,
   type Venture,
 } from "@/lib/portfolio";
+import { OPEN_VENTURE, scrollToId, type OpenVentureDetail } from "@/lib/routing";
 import { ACCENT_HEX } from "./marks";
 import { Constellation } from "./Constellation";
 import { World } from "./World";
+import { DemoStage } from "./DemoStage";
 import { Reveal } from "./Reveal";
 
 type Filter = "all" | DomainId;
@@ -41,6 +45,25 @@ export function Portfolio() {
     const v = VENTURES.find((x) => x.id === id);
     if (v && filter !== "all" && v.domain !== filter) setFilter("all");
   };
+
+  /* The Atlas and the Guided Path open ventures from elsewhere on the page. */
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const detail = (e as CustomEvent<OpenVentureDetail>).detail;
+      if (!detail?.id || !VENTURES.some((v) => v.id === detail.id)) return;
+      setFilter("all");
+      setActiveId(detail.id);
+      const target =
+        detail.intent === "demo"
+          ? "venture-demo"
+          : detail.intent === "proof"
+          ? "proof"
+          : "portfolio-worlds";
+      requestAnimationFrame(() => scrollToId(target, "start"));
+    };
+    window.addEventListener(OPEN_VENTURE, onOpen as EventListener);
+    return () => window.removeEventListener(OPEN_VENTURE, onOpen as EventListener);
+  }, []);
 
   const applyFilter = (f: Filter) => {
     setFilter(f);
@@ -90,10 +113,16 @@ export function Portfolio() {
             aria-label="Filter ventures by domain"
             data-testid="portfolio-filters"
           >
-            <FilterChip label="All ventures" active={filter === "all"} onClick={() => applyFilter("all")} />
+            <FilterChip
+              id="all"
+              label="All ventures"
+              active={filter === "all"}
+              onClick={() => applyFilter("all")}
+            />
             {DOMAINS.map((d) => (
               <FilterChip
                 key={d.id}
+                id={d.id}
                 label={d.label}
                 accent={d.accent}
                 active={filter === d.id}
@@ -104,7 +133,7 @@ export function Portfolio() {
         </Reveal>
 
         {/* Grid + detail */}
-        <div className="mt-8 grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
+        <div id="portfolio-worlds" className="mt-8 grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
           <div className="grid gap-4 sm:grid-cols-2" data-testid="portfolio-grid">
             {filtered.map((v, i) => (
               <Reveal key={v.id} delay={(i % 4) * 50}>
@@ -123,17 +152,78 @@ export function Portfolio() {
             <World venture={active} />
           </div>
         </div>
+
+        <Reveal className="mt-6">
+          <DemoStage venture={active} />
+        </Reveal>
       </div>
     </section>
   );
 }
 
+/**
+ * One interaction grammar for every venture: enter its world, inspect what
+ * proof exists, and — only where one genuinely exists — try the demo.
+ */
+function ActionRow({ v }: { v: Venture }) {
+  const hasDemo = Boolean(v.world.demo);
+  return (
+    <div className="action-row" data-testid={`actions-${v.id}`}>
+      <button
+        type="button"
+        className="act act--primary"
+        onClick={() => scrollToId("portfolio-worlds", "start")}
+        data-testid={`act-world-${v.id}`}
+      >
+        Enter world
+      </button>
+      <button
+        type="button"
+        className="act"
+        onClick={() => scrollToId("proof", "start")}
+        data-testid={`act-proof-${v.id}`}
+      >
+        Inspect proof
+      </button>
+      {hasDemo ? (
+        <button
+          type="button"
+          className="act"
+          onClick={() => scrollToId("venture-demo", "start")}
+          data-testid={`act-demo-${v.id}`}
+        >
+          Try demo
+        </button>
+      ) : (
+        <span className="act act--absent" data-testid={`act-nodemo-${v.id}`}>
+          No demo yet
+        </span>
+      )}
+      {v.link && (
+        <a
+          className="act act--ext"
+          href={v.link.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-testid={`act-ext-${v.id}`}
+        >
+          {v.link.label}
+          <span aria-hidden> &#8599;</span>
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      )}
+    </div>
+  );
+}
+
 function FilterChip({
+  id,
   label,
   active,
   accent = "teal",
   onClick,
 }: {
+  id: string;
   label: string;
   active: boolean;
   accent?: Accent;
@@ -145,6 +235,7 @@ function FilterChip({
       type="button"
       onClick={onClick}
       aria-pressed={active}
+      data-testid={`portfolio-filter-${id}`}
       className="rounded-full border px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.1em] transition-all duration-200 ease-atom"
       style={{
         color: active ? "#041012" : "#9aa8ad",
@@ -188,6 +279,9 @@ function VentureCard({
         </span>
       </div>
       <h3 className="mt-4 font-display text-lg leading-tight text-ink-text">{v.name}</h3>
+      <div className={`tier tier--${tierOf(v)} mt-2`} data-testid={`card-tier-${v.id}`}>
+        {TIER_LABEL[tierOf(v)]}
+      </div>
       {v.parent && (
         <div className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-faint">
           {v.parent}
@@ -255,7 +349,32 @@ function DetailPanel({ v }: { v: Venture }) {
             </ul>
           </div>
 
+          <div className="mt-6 border-t border-white/[0.06] pt-5">
+            <div className="mlabel">Status language</div>
+            <div className={`tier tier--${tierOf(v)} mt-2`} data-testid={`dossier-tier-${v.id}`}>
+              {TIER_LABEL[tierOf(v)]}
+            </div>
+          </div>
+
           <Block label="How we talk about it (honestly)">{v.proof}</Block>
+
+          {v.guardrails && v.guardrails.length > 0 && (
+            <div className="mt-6 border-t border-white/[0.06] pt-5">
+              <div className="mlabel">Guardrails that travel with it</div>
+              <ul className="mt-3 space-y-2">
+                {v.guardrails.map((g) => (
+                  <li
+                    key={g}
+                    className="font-mono text-[11px] uppercase leading-relaxed tracking-[0.08em] text-ink-muted"
+                  >
+                    {g}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <ActionRow v={v} />
         </motion.div>
       </AnimatePresence>
     </div>
