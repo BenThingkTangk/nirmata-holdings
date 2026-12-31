@@ -71,7 +71,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <head>
-        <link rel="preload" as="image" href="/brand/canopy.webp" />
+        <link rel="preload" as="image" href="/brand/spine.webp" />
         {/* If JS never loads, guarantee all reveal content is visible. */}
         <noscript>
           <style>{`.reveal{opacity:1!important;transform:none!important}`}</style>

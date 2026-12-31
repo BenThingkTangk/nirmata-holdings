@@ -69,7 +69,7 @@ export function Nav() {
       data-testid="site-nav"
     >
       <div className="container-wide container flex h-16 items-center justify-between">
-        <a href="#top" className="flex items-center" aria-label="Nirmata Holdings — home">
+        <a href="/" className="flex items-center" aria-label="Nirmata Holdings — home">
           <NirmataLockup markSize={39} />
         </a>
 
