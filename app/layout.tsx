@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./canopy.css";
 
 const DESCRIPTION =
   "Nirmata Holdings is an ethics-first innovation house and incubator — a growing portfolio of category-defining ventures across revenue, security, health, agriculture and learning, built on a shared operating substrate (NirmataOS / ΔTOM) and the Ethical AI Covenant. Not affiliated with the Kubernetes governance company of a similar name.";
@@ -70,16 +71,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <head>
-        <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link
-          href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@500,700,800,900&f[]=satoshi@400,500,700&display=swap"
-          rel="stylesheet"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap"
-          rel="stylesheet"
-        />
+        <link rel="preload" as="image" href="/brand/canopy.webp" />
         {/* If JS never loads, guarantee all reveal content is visible. */}
         <noscript>
           <style>{`.reveal{opacity:1!important;transform:none!important}`}</style>

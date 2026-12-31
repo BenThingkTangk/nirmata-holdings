@@ -124,12 +124,19 @@ const PATHS: Path[] = [
 ];
 
 export function Guide() {
-  const [pathId, setPathId] = useState<string | null>(null);
+  const [ids, setIds] = useState<string[]>([]);
   const [index, setIndex] = useState(-1);
-  const path = PATHS.find((p) => p.id === pathId) ?? null;
+  const selected = ids.map(id => PATHS.find(p=>p.id===id)!);
+  const all = selected.flatMap(p=>p.steps);
+  const frequency = (s:Step) => all.filter(t=>t.id===s.id).length;
+  const path = !selected.length ? null : {
+    restated: selected.length===1 ? selected[0].restated : selected.map(p=>p.label).join(" + "),
+    steps: all.filter((s,i)=>all.findIndex(t=>t.id===s.id)===i)
+      .sort((a,b)=>frequency(b)-frequency(a))
+  };
 
   const choose = (id: string) => {
-    setPathId(id);
+    setIds(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);
     setIndex(-1);
   };
 
@@ -146,20 +153,16 @@ export function Guide() {
         <div className="guide-shell">
           <Reveal>
             <span className="eyebrow eyebrow--teal">
-              <span className="dot dot--pulse" /> Guided portfolio path
+              Venture finder
             </span>
             <h2 id="guide-h" className="h-section mt-7">
-              What problem are you
-              <br />
-              trying to <span className="grad-tealiris">solve</span>?
+              What are you<br/> working <span className="accent-teal">on?</span>
             </h2>
             <p className="lead mt-6 max-w-xl">
-              Tell us the shape of the problem and we will assemble a short route through the
-              portfolio &mdash; the ventures that actually touch it, in the order that makes sense.
+              Pick one or more interests. We’ll build a shortlist and put ventures that match multiple interests first.
             </p>
             <p className="guide-honesty" data-testid="guide-honesty">
-              Deterministic routing, hand-authored. No model is inferring anything about you, and
-              nothing you select is stored or sent.
+              Matches use our curated portfolio. Your choices stay in this tab.
             </p>
           </Reveal>
 
@@ -170,23 +173,27 @@ export function Guide() {
                   key={p.id}
                   type="button"
                   className="guide-chip"
-                  aria-pressed={pathId === p.id}
+                  aria-pressed={ids.includes(p.id)}
                   onClick={() => choose(p.id)}
                   data-testid={`guide-path-${p.id}`}
                 >
                   {p.label}
                   <span aria-hidden className="guide-chip-go">
-                    &rarr;
+                    {ids.includes(p.id)?"✓":"+"}
                   </span>
                 </button>
               ))}
             </div>
+            {path && <div className="resultsBar">
+              <a href="#matches" className="btn btn--primary">View {path.steps.length} matches ↓</a>
+              <button onClick={()=>{setIds([]);setIndex(-1)}}>Reset</button>
+            </div>}
           </Reveal>
         </div>
 
         {/* progressive disclosure: the route only exists once a problem is named */}
         {path ? (
-          <div className="guide-route" data-testid="guide-route" aria-live="polite">
+          <div id="matches" className="guide-route" data-testid="guide-route" aria-live="polite">
             <div className="guide-route-head">
               <div>
                 <div className="mlabel">Your route &middot; {path.steps.length} stops</div>
@@ -228,7 +235,8 @@ export function Guide() {
                         {v.name}
                       </button>
                       <div className="guide-step-tier">{TIER_LABEL[tierOf(v)]}</div>
-                      <p className="guide-step-why">{s.why}</p>
+                      {selected.filter(p=>p.steps.some(t=>t.id===s.id)).map(p=>
+                        <p className="guide-step-why" key={p.id}>{selected.length>1 && <strong>{p.label}: </strong>}{p.steps.find(t=>t.id===s.id)?.why}</p>)}
                     </div>
                   </li>
                 );
@@ -262,9 +270,7 @@ export function Guide() {
             )}
           </div>
         ) : (
-          <p className="guide-empty" data-testid="guide-empty">
-            Nothing is assembled yet. Name a problem above and the route appears here.
-          </p>
+          <span data-testid="guide-empty" />
         )}
       </div>
     </section>

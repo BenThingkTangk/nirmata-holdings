@@ -1,0 +1,83 @@
+@font-face{font-family:"Cabinet Grotesk";src:url(/fonts/cabinet-grotesk-800.woff2);font-weight:700 900;font-display:swap}
+@font-face{font-family:Satoshi;src:url(/fonts/satoshi-400.woff2);font-weight:400;font-display:swap}
+@font-face{font-family:Satoshi;src:url(/fonts/satoshi-500.woff2);font-weight:500;font-display:swap}
+@font-face{font-family:Satoshi;src:url(/fonts/satoshi-700.woff2);font-weight:700;font-display:swap}
+:root{--text-muted:#b5c2c6;--text-faint:#87999e;--rhythm:clamp(4rem,6vw,7rem);--content:1340px}
+header[data-testid=site-nav]{background:#05080bf5;border-bottom:1px solid #ffffff12}
+header .container-wide,.canopy{max-width:none;padding-inline:clamp(22px,3.6vw,80px)}
+header nav[aria-label=Primary]{margin-left:auto;margin-right:2.5vw}
+header nav[aria-label=Primary] a{font-size:14px;color:#efefef}
+header nav[aria-label=Primary] a:hover,.heroLinks a+a:hover{color:var(--primary)}
+header .nav-jump{background:none;border:none}
+header .btn.btn--ghost{background:white;color:#061013;border:0;min-height:40px}
+header .btn .dot{display:none}
+body .btn,body .guide-chip,body .guide-step,body .card{border-radius:3px;box-shadow:none}
+body .eyebrow{border:0;background:none;padding:0;letter-spacing:.12em}
+body .grad-tealiris{color:var(--primary);background:none}
+body .h-section{letter-spacing:-.052em;line-height:.98;font-size:clamp(2.5rem,4.6vw,5rem)}
+.canopy{position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:100svh;padding-top:64px;background:#05090f;overflow:hidden}
+.night,.canopy:after{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.night{top:55px;left:9%;background:url(/brand/canopy.webp) center center/cover no-repeat;animation:breathe 25s ease-in-out infinite alternate;transform-origin:74% 60%}
+.canopy:after{content:"";background:linear-gradient(90deg,#04080f 9%,#04080fb8 32%,transparent 68%),linear-gradient(0deg,#04090e 0%,#04090ec9 10%,transparent 31%)}
+.night i{position:absolute;width:3px;height:3px;border-radius:50%;background:#bcfff7;box-shadow:0 0 7px 2px #04e9db;animation:light 5s ease-in-out infinite alternate;opacity:0}
+@keyframes light{0%,25%{opacity:0;transform:translateY(12px)}85%{opacity:.86}100%{opacity:.4;transform:translateY(-12px)}}
+@keyframes breathe{to{transform:scale(1.06)}}
+.canopy[data-paused=true] :is(.night,i){animation-play-state:paused}
+.opening{margin-block:auto;padding:clamp(60px,8vh,130px) 0 54px}
+.opening h1{font:800 clamp(4rem,7.15vw,10rem)/.92 var(--font-display);letter-spacing:-.058em;color:#fff}
+.opening h1 span,.directions strong,.startLabel{color:#48f5e0}
+.opening p{font-size:clamp(21px,1.85vw,35px);font-weight:500;line-height:1.29;max-width:22em;margin:clamp(26px,2.6vw,48px) 0 32px;letter-spacing:-.023em}
+.heroLinks,.heroLinks a,.startLabel,.directions a,.resultsBar{display:flex;align-items:center}
+.heroLinks,.resultsBar{gap:26px;flex-wrap:wrap}
+.heroLinks a{gap:14px;min-height:48px;font-weight:700}
+.heroLinks a:first-child{background:#48f5e0;color:#041310;padding:0 22px}
+.heroLinks a:first-child:hover,header .btn.btn--ghost:hover{background:#b5fff6;color:#041310}
+.heroLinks a+a{text-decoration:underline;text-underline-offset:6px}
+.heroLinks b,.directions b{font:normal 22px Arial;transition:transform .2s}
+.heroLinks a:hover b{transform:translateX(4px)}
+.starts{padding-bottom:26px}
+.startLabel{justify-content:space-between;text-transform:uppercase;font-weight:700;letter-spacing:.12em;font-size:12px}
+.startLabel button{height:44px;width:44px;color:white;font:bold 17px Arial}
+.directions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.directions a{gap:18px;padding:21px;background:#1429328a;backdrop-filter:blur(10px);border-top:1px solid #b9fcff50;font-size:18px;font-weight:700;transition:background .25s}
+.directions a:hover{background:#174749b8}
+.directions strong{font:800 30px var(--font-display)}
+.directions small{display:block;color:#c0ced4;font-weight:400;font-size:14px;margin-top:3px}
+.directions b{margin-left:auto}
+#guide{background:linear-gradient(#04090e,#09191d);border-bottom:1px solid #244148}
+.guide-shell{align-items:center}
+.guide-chip{font-size:16px;min-height:52px}
+.guide-chip-go{font-size:19px}
+.resultsBar{margin-top:18px}
+#matches,#portfolio-worlds,#venture-demo{scroll-margin-top:80px}
+.guide-step-why{font-size:16px}
+.guide-step-name{font-size:22px}
+@media(max-width:1100px){
+ .directions a{gap:10px;padding:14px;font-size:16px}
+ .directions small{font-size:13px}
+ .opening p{max-width:48vw}
+ header nav[aria-label=Primary]{gap:13px}
+}
+@media(max-width:800px){
+ .opening h1{font-size:9vw}
+ .opening p{max-width:58vw;font-size:19px}
+ .directions{grid-template-columns:1fr;gap:0}
+ .directions strong{font-size:24px}
+ .directions a{gap:18px}
+ .night{background-position:60% center}
+ .opening{padding-bottom:30px}
+}
+@media(max-width:640px){
+ .night{top:64px;left:0;height:107vw;background-position:89% center}
+ .canopy:after{background:linear-gradient(180deg,transparent 48vw,#04090ebe 75vw,#04090e 104vw)}
+ .opening{padding-top:61vw;padding-bottom:20px}
+ .opening h1{font-size:11.35vw}
+ .opening p{max-width:none;margin:21px 0;font-size:18px}
+ .heroLinks{gap:6px 18px;font-size:15px}
+ .heroLinks a:first-child{padding:0 15px}
+ .heroLinks a{gap:7px}
+ .guide-chips{grid-template-columns:1fr 1fr}
+ .guide-chip{padding:10px;font-size:14px;gap:4px;line-height:1.2}
+ .resultsBar{position:sticky;bottom:10px;background:#09191d;padding:6px}
+}
+@media(prefers-reduced-motion:reduce){.night,.night i{animation:none}.startLabel button{visibility:hidden}}

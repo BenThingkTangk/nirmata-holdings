@@ -9,6 +9,7 @@ import { openPalette } from "./CommandPalette";
  * never competes with the story.
  */
 const links = [
+  { href: "#guide", label: "Venture finder" },
   { href: "#manifesto", label: "Why Nirmata" },
   { href: "#ecosystem", label: "Ecosystem" },
   { href: "#impact", label: "Impact" },
@@ -21,7 +22,6 @@ const secondary = [
   { href: "#architecture", label: "The architecture" },
   { href: "#governed", label: "The human gate" },
   { href: "#portfolio", label: "Portfolio worlds" },
-  { href: "#guide", label: "Guided path" },
   { href: "#substrate", label: "NirmataOS substrate" },
   { href: "#chamber", label: "Ethics" },
   { href: "#contact", label: "Request a briefing" },
@@ -70,7 +70,7 @@ export function Nav() {
     >
       <div className="container-wide container flex h-16 items-center justify-between">
         <a href="#top" className="flex items-center" aria-label="Nirmata Holdings — home">
-          <NirmataLockup markSize={30} />
+          <NirmataLockup markSize={39} />
         </a>
 
         <nav className="hidden items-center gap-5 xl:gap-7 lg:flex" aria-label="Primary">
