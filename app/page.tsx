@@ -20,6 +20,11 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { NirmataLockup } from "@/components/marks";
+import { AgriosDemo } from "@/components/AgriosDemo";
+import { WaterosDemo } from "@/components/WaterosDemo";
+import { ClinicalDemo } from "@/components/ClinicalDemo";
+import { SessionBrainDemo } from "@/components/SessionBrainDemo";
+import { AtomVrDemo } from "@/components/AtomVrDemo";
 import "./signal.css";
 
 const scenes = [
@@ -309,307 +314,407 @@ export default function Home() {
     return () => window.removeEventListener("keydown", key);
   }, []);
   return (
-    <main className="signal" id="main" data-still={paused}>
-      <section
-        className="cinema"
-        ref={hero}
-        id="begin"
-        onPointerMove={(e) => {
-          if (e.pointerType === "mouse" && !paused) {
-            hero.current?.style.setProperty(
-              "--move",
-              (e.clientX / window.innerWidth - 0.5) * 16 + "px",
-            );
-            hero.current?.style.setProperty(
-              "--rise",
-              (e.clientY / window.innerHeight - 0.5) * 12 + "px",
-            );
-          }
-        }}
-      >
-        <div className="scene" key={s.img} aria-hidden="true">
-          <div
-            className="filmArt"
-            style={{ backgroundImage: "url(/brand/" + s.img + ".webp)" }}
-          >
-            {scene === 0 && (
-              <svg
-                viewBox="0 0 690 388"
-                preserveAspectRatio="none"
-                className="axons"
-              >
-                {[
-                  "M484 80 Q446 194 451 388",
-                  "M463 167 Q455 237 311 241 T115 341",
-                  "M459 182 C523 255 569 152 706 311",
-                  "M450 231 C375 287 377 255 326 388",
-                  "M455 202 Q542 249 563 395",
-                  "M462 166 Q569 231 625 395",
-                ].map((d, i) => (
-                  <path
-                    key={d}
-                    d={d}
-                    pathLength="100"
-                    style={{ animationDelay: i * 0.42 - 3 + "s" }}
-                  />
-                ))}
-              </svg>
-            )}
-          </div>
-        </div>
-        <header className="mast">
-          <a href="#begin" aria-label="Nirmata Holdings home">
-            <NirmataLockup markSize={46} />
-          </a>
-          <nav className={menu ? "opened" : ""} onClick={() => toggle(false)}>
-            <a href="#ecosystem">Ecosystem</a>
-            <a href="#philosophy">Philosophy</a>
-            <a href="/explore#founders">Founders</a>
-            <a href="/explore#portfolio">
-              Portfolio library <ArrowUpRight size={14} />
-            </a>
-          </nav>
-          <a className="reach" href={contact}>
-            Get in touch <ArrowUpRight size={17} />
-          </a>
-          <button
-            className="hamb"
-            onClick={() => toggle(!menu)}
-            aria-expanded={menu}
-            aria-label={menu ? "Close menu" : "Open menu"}
-          >
-            {menu ? <X /> : <Menu />}
-          </button>
-        </header>
-        <div className="intro" key={scene} aria-live="polite">
-          <div className="micro">
-            <i /> Nirmata Holdings <span>/</span> {s.label}
-          </div>
-          <h1>
-            {s.title}
-            <br />
-            <em>{s.line}</em>
-          </h1>
-          <p>{s.text}</p>
-          <div className="actions">
-            <button className="bright" onClick={() => open(s.product)}>
-              {scene === 0
-                ? "Explore the ecosystem"
-                : "Explore " + systems[s.product].name}
-              <ArrowDown size={18} />
-            </button>
-            <button
-              className="under"
-              onClick={() => {
-                search("");
-                select(s.product);
-                trace(0);
-                go("detail");
-              }}
-            >
-              Trace a signal <ArrowRight size={18} />
-            </button>
-          </div>
-        </div>
-        <div className="reel">
-          <div className="markers">
-            {scenes.map((a, i) => (
-              <button
-                key={a.label}
-                aria-pressed={i === scene}
-                onClick={() => setScene(i)}
-              >
-                <span>0{i + 1}</span>
-                {a.label}
-              </button>
-            ))}
-          </div>
-          <div className="transport">
-            <button
-              className="motionSwitch"
-              aria-label={paused ? "Play motion" : "Pause motion"}
-              onClick={() => pause(!paused)}
-            >
-              {paused ? <Play size={16} /> : <Pause size={16} />}
-            </button>
-            <button aria-label="Previous scene" onClick={() => change(-1)}>
-              <ArrowLeft />
-            </button>
-            <button aria-label="Next scene" onClick={() => change(1)}>
-              <ArrowRight />
-            </button>
-          </div>
-        </div>
-      </section>
-      <section id="ecosystem" className="lab">
-        <div className="micro">
-          <i /> The ecosystem
-        </div>
-        <div className="labtitle">
-          <h2>
-            One spine.
-            <br />
-            <em>Seven systems.</em>
-          </h2>
-          <p>
-            A model can suggest an answer. These tools help people check the
-            evidence, choose an action and see what changed.
-          </p>
-        </div>
-        <div className="desk">
-          <div className="picker">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (ranked.length) choose(ranked[0].i, true);
-              }}
-            >
-              <Search size={19} />
-              <input
-                aria-label="Find a system by need"
-                placeholder="Try soil, patient records or sales"
-                value={query}
-                onChange={(e) => search(e.target.value)}
-              />
-              {query && (
-                <button
-                  type="button"
-                  aria-label="Clear search"
-                  onClick={() => search("")}
-                >
-                  <X size={18} />
-                </button>
-              )}
-            </form>
-            {ranked.map(({ item, i }) => (
-              <button
-                key={i}
-                aria-pressed={active === i}
-                onClick={() => choose(i, window.innerWidth < 850)}
-              >
-                <item.icon strokeWidth={1.45} />
-                <span>
-                  {item.name}
-                  <small>{item.sub}</small>
-                </span>
-                <ArrowRight size={19} />
-              </button>
-            ))}
-            {!ranked.length && (
-              <p>No matching system. Try “health”, “energy” or “sales”.</p>
-            )}
-          </div>
-          <article id="detail" aria-live="polite" key={active}>
+    <main id="main">
+      <div className="signal" data-still={paused}>
+        <section
+          className="cinema"
+          ref={hero}
+          id="begin"
+          onPointerMove={(e) => {
+            if (e.pointerType === "mouse" && !paused) {
+              hero.current?.style.setProperty(
+                "--move",
+                (e.clientX / window.innerWidth - 0.5) * 16 + "px",
+              );
+              hero.current?.style.setProperty(
+                "--rise",
+                (e.clientY / window.innerHeight - 0.5) * 12 + "px",
+              );
+            }
+          }}
+        >
+          <div className="scene" key={s.img} aria-hidden="true">
             <div
-              className="feature"
-              style={{
-                backgroundImage:
-                  "linear-gradient(0deg,#061214,transparent 85%),url(/brand/" +
-                  p.image +
-                  ")",
-              }}
+              className="filmArt"
+              style={{ backgroundImage: "url(/brand/" + s.img + ".webp)" }}
             >
-              <span className="badge">{p.status}</span>
-              <h3>{p.name}</h3>
+              {scene === 0 && (
+                <svg
+                  viewBox="0 0 690 388"
+                  preserveAspectRatio="none"
+                  className="axons"
+                >
+                  {[
+                    "M484 80 Q446 194 451 388",
+                    "M463 167 Q455 237 311 241 T115 341",
+                    "M459 182 C523 255 569 152 706 311",
+                    "M450 231 C375 287 377 255 326 388",
+                    "M455 202 Q542 249 563 395",
+                    "M462 166 Q569 231 625 395",
+                  ].map((d, i) => (
+                    <path
+                      key={d}
+                      d={d}
+                      pathLength="100"
+                      style={{ animationDelay: i * 0.42 - 3 + "s" }}
+                    />
+                  ))}
+                </svg>
+              )}
             </div>
-            <div className="inside">
-              {step === -1 ? (
-                <p>{p.desc}</p>
-              ) : (
-                <div className="example">
-                  <div className="micro">Illustrative workflow</div>
-                  <div className="steps">
-                    {["Signal", "Context", "Decision"].map((label, i) => (
+          </div>
+          <header className="mast">
+            <a href="#begin" aria-label="Nirmata Holdings home">
+              <NirmataLockup markSize={46} />
+            </a>
+            <nav className={menu ? "opened" : ""} onClick={() => toggle(false)}>
+              <a href="#ecosystem">Ecosystem</a>
+              <a href="#philosophy">Philosophy</a>
+              <a href="#demos">Demos</a>
+              <a href="#founders">Founders</a>
+              <a href="/explore#portfolio">
+                Portfolio library <ArrowUpRight size={14} />
+              </a>
+            </nav>
+            <a className="reach" href={contact}>
+              Get in touch <ArrowUpRight size={17} />
+            </a>
+            <button
+              className="hamb"
+              onClick={() => toggle(!menu)}
+              aria-expanded={menu}
+              aria-label={menu ? "Close menu" : "Open menu"}
+            >
+              {menu ? <X /> : <Menu />}
+            </button>
+          </header>
+          <div className="intro" key={scene} aria-live="polite">
+            <div className="micro">
+              <i /> Nirmata Holdings <span>/</span> {s.label}
+            </div>
+            <h1>
+              {s.title}
+              <br />
+              <em>{s.line}</em>
+            </h1>
+            <p>{s.text}</p>
+            <div className="actions">
+              <button className="bright" onClick={() => open(s.product)}>
+                {scene === 0
+                  ? "Explore the ecosystem"
+                  : "Explore " + systems[s.product].name}
+                <ArrowDown size={18} />
+              </button>
+              <button
+                className="under"
+                onClick={() => {
+                  search("");
+                  select(s.product);
+                  trace(0);
+                  go("detail");
+                }}
+              >
+                Trace a signal <ArrowRight size={18} />
+              </button>
+            </div>
+          </div>
+          <div className="reel">
+            <div className="markers">
+              {scenes.map((a, i) => (
+                <button
+                  key={a.label}
+                  aria-pressed={i === scene}
+                  onClick={() => setScene(i)}
+                >
+                  <span>0{i + 1}</span>
+                  {a.label}
+                </button>
+              ))}
+            </div>
+            <div className="transport">
+              <button
+                className="motionSwitch"
+                aria-label={paused ? "Play motion" : "Pause motion"}
+                onClick={() => pause(!paused)}
+              >
+                {paused ? <Play size={16} /> : <Pause size={16} />}
+              </button>
+              <button aria-label="Previous scene" onClick={() => change(-1)}>
+                <ArrowLeft />
+              </button>
+              <button aria-label="Next scene" onClick={() => change(1)}>
+                <ArrowRight />
+              </button>
+            </div>
+          </div>
+        </section>
+        <section id="ecosystem" className="lab">
+          <div className="micro">
+            <i /> The ecosystem
+          </div>
+          <div className="labtitle">
+            <h2>
+              One spine.
+              <br />
+              <em>Seven systems.</em>
+            </h2>
+            <p>
+              A model can suggest an answer. These tools help people check the
+              evidence, choose an action and see what changed.
+            </p>
+          </div>
+          <div className="desk">
+            <div className="picker">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (ranked.length) choose(ranked[0].i, true);
+                }}
+              >
+                <Search size={19} />
+                <input
+                  aria-label="Find a system by need"
+                  placeholder="Try soil, patient records or sales"
+                  value={query}
+                  onChange={(e) => search(e.target.value)}
+                />
+                {query && (
+                  <button
+                    type="button"
+                    aria-label="Clear search"
+                    onClick={() => search("")}
+                  >
+                    <X size={18} />
+                  </button>
+                )}
+              </form>
+              {ranked.map(({ item, i }) => (
+                <button
+                  key={i}
+                  aria-pressed={active === i}
+                  onClick={() => choose(i, window.innerWidth < 850)}
+                >
+                  <item.icon strokeWidth={1.45} />
+                  <span>
+                    {item.name}
+                    <small>{item.sub}</small>
+                  </span>
+                  <ArrowRight size={19} />
+                </button>
+              ))}
+              {!ranked.length && (
+                <p>No matching system. Try “health”, “energy” or “sales”.</p>
+              )}
+            </div>
+            <article id="detail" aria-live="polite" key={active}>
+              <div
+                className="feature"
+                style={{
+                  backgroundImage:
+                    "linear-gradient(0deg,#061214,transparent 85%),url(/brand/" +
+                    p.image +
+                    ")",
+                }}
+              >
+                <span className="badge">{p.status}</span>
+                <h3>{p.name}</h3>
+              </div>
+              <div className="inside">
+                {step === -1 ? (
+                  <p>{p.desc}</p>
+                ) : (
+                  <div className="example">
+                    <div className="micro">Illustrative workflow</div>
+                    <div className="steps">
+                      {["Signal", "Context", "Decision"].map((label, i) => (
+                        <button
+                          key={i}
+                          aria-pressed={step === i}
+                          onClick={() => trace(i)}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                    <p key={step}>{p.steps[step]}</p>
+                  </div>
+                )}
+                {step === 2 && (
+                  <div className="decision">
+                    <div className="micro">What would you do?</div>
+                    {decisions[active].map(([label], i) => (
                       <button
                         key={i}
-                        aria-pressed={step === i}
-                        onClick={() => trace(i)}
+                        aria-pressed={choice === i}
+                        onClick={() => pick(i)}
                       >
                         {label}
                       </button>
                     ))}
+                    {choice !== -1 && (
+                      <p key={choice}>{decisions[active][choice][1]}</p>
+                    )}
                   </div>
-                  <p key={step}>{p.steps[step]}</p>
+                )}
+                <div className="actions">
+                  <button
+                    className="bright"
+                    onClick={() => trace(step === 2 ? -1 : step + 1)}
+                  >
+                    {
+                      [
+                        "Trace a signal",
+                        "See context",
+                        "See decision",
+                        "Overview",
+                      ][step + 1]
+                    }
+                    {step === 2 ? (
+                      <RotateCcw size={17} />
+                    ) : (
+                      <ArrowRight size={17} />
+                    )}
+                  </button>
+                  <a
+                    className="under"
+                    href={
+                      p.url ||
+                      contact + "%20%2F%20" + encodeURIComponent(p.name)
+                    }
+                    target={p.url ? "_blank" : undefined}
+                    rel="noreferrer"
+                  >
+                    {p.cta}
+                    <ArrowUpRight size={16} />
+                  </a>
                 </div>
-              )}
-              {step === 2 && (
-                <div className="decision">
-                  <div className="micro">What would you do?</div>
-                  {decisions[active].map(([label], i) => (
-                    <button
-                      key={i}
-                      aria-pressed={choice === i}
-                      onClick={() => pick(i)}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                  {choice !== -1 && (
-                    <p key={choice}>{decisions[active][choice][1]}</p>
-                  )}
-                </div>
-              )}
-              <div className="actions">
-                <button
-                  className="bright"
-                  onClick={() => trace(step === 2 ? -1 : step + 1)}
-                >
-                  {
-                    [
-                      "Trace a signal",
-                      "See context",
-                      "See decision",
-                      "Overview",
-                    ][step + 1]
-                  }
-                  {step === 2 ? (
-                    <RotateCcw size={17} />
-                  ) : (
-                    <ArrowRight size={17} />
-                  )}
-                </button>
-                <a
-                  className="under"
-                  href={
-                    p.url || contact + "%20%2F%20" + encodeURIComponent(p.name)
-                  }
-                  target={p.url ? "_blank" : undefined}
-                  rel="noreferrer"
-                >
-                  {p.cta}
-                  <ArrowUpRight size={16} />
-                </a>
               </div>
+            </article>
+          </div>
+          <a className="library" href="#demos">
+            Try the interactive demos <ArrowDown size={18} />
+          </a>
+        </section>
+        <section id="philosophy" className="socratic">
+          <div className="micro">
+            <i /> Our philosophy
+          </div>
+          <blockquote>
+            “All I know is
+            <br />
+            <em>I know nothing.”</em>
+          </blockquote>
+          <small>Socrates, paraphrased</small>
+          <p>
+            We start by asking what we might be missing. Then we build something
+            small enough to test and useful enough to matter.
+          </p>
+          <a className="bright" href="#demos">
+            Try it yourself <ArrowDown size={18} />
+          </a>
+        </section>
+      </div>
+      <Playground />
+      <div className="signal">
+        <section id="founders" className="people">
+          <div className="micro">
+            <i />
+            The founders
+          </div>
+          <h2>
+            Who’s building <em>this?</em>
+          </h2>
+          <div className="names">
+            <div>
+              Ben O’Leary<small>Chief Quantum Officer</small>
             </div>
-          </article>
-        </div>
-        <a className="library" href="/explore#portfolio">
-          More ventures and interactive demos <ArrowUpRight size={18} />
-        </a>
-      </section>
-      <section id="philosophy" className="socratic">
-        <div className="micro">
-          <i /> Our philosophy
-        </div>
-        <blockquote>
-          “All I know is
-          <br />
-          <em>I know nothing.”</em>
-        </blockquote>
-        <small>Socrates, paraphrased</small>
-        <p>
-          We start by asking what we might be missing. Then we build something
-          small enough to test and useful enough to matter.
-        </p>
-        <a className="bright" href={contact}>
-          Start a conversation <ArrowUpRight size={18} />
-        </a>
-      </section>
-      <footer>
-        <NirmataLockup />
-        <a href={contact}>hello@nirmataholdings.com</a>
-        <a href="#begin">Back to top ↑</a>
-      </footer>
+            <div>
+              Joel Bedard
+              <small>Chief Philosophy &amp; Innovation Officer</small>
+            </div>
+            <div>
+              Josh Mellott<small>Chief Revenue Officer</small>
+            </div>
+          </div>
+          <div className="actions">
+            <a className="bright" href={contact}>
+              Start a conversation <ArrowUpRight size={18} />
+            </a>
+            <a className="under" href="/explore#portfolio">
+              Full portfolio library <ArrowUpRight size={18} />
+            </a>
+          </div>
+        </section>
+        <footer>
+          <NirmataLockup />
+          <a href={contact}>hello@nirmataholdings.com</a>
+          <a href="#begin">Back to top ↑</a>
+        </footer>
+      </div>
     </main>
+  );
+}
+
+const demos = [
+  {
+    name: "AgriOS",
+    hint: "Change a scenario to see how pressure spreads across a food supply network.",
+    view: AgriosDemo,
+  },
+  {
+    name: "WaterOS",
+    hint: "Explore how a change in water supply affects a region.",
+    view: WaterosDemo,
+  },
+  {
+    name: "Clinical research",
+    hint: "Compare the evidence behind a research hypothesis using a fictional case.",
+    view: ClinicalDemo,
+  },
+  {
+    name: "SessionBrain",
+    hint: "Explore a music session and make your own production choices.",
+    view: SessionBrainDemo,
+  },
+  {
+    name: "ATOM VR",
+    hint: "Explore a sales pipeline in a virtual command room.",
+    view: AtomVrDemo,
+  },
+];
+function Playground() {
+  const [current, setCurrent] = useState(0);
+  const View = demos[current].view;
+  return (
+    <section id="demos" className="playground">
+      <div className="signal">
+        <div className="micro">
+          <i />
+          Interactive demos · sample data
+        </div>
+        <h2>
+          Put it to <em>the test.</em>
+        </h2>
+        <div
+          className="demoChoices"
+          role="group"
+          aria-label="Choose a demonstration"
+        >
+          {demos.map((d, i) => (
+            <button
+              key={d.name}
+              aria-pressed={i === current}
+              onClick={() => setCurrent(i)}
+            >
+              {d.name}
+            </button>
+          ))}
+        </div>
+        <p aria-live="polite">{demos[current].hint}</p>
+      </div>
+      <div className="demo-stage-body tryView" key={current}>
+        <View />
+      </div>
+    </section>
   );
 }
